@@ -1,0 +1,25 @@
+<div style="margin-bottom:10px;">
+  <button (click)="changeLang('en')">EN</button>
+  <button (click)="changeLang('de')">DE</button>
+  <button (click)="changeLang('fr')">FR</button>
+</div>
+
+<!-- <div class="ag-theme-alpine" style="height: 950px; width:100%;">
+  <ag-grid-angular
+    [rowData]="rowData"
+    [columnDefs]="colDefs"
+    [defaultColDef]="defaultColDef"
+
+    [animateRows]="true"
+    [rowBuffer]="50">
+  </ag-grid-angular>
+</div> -->
+
+
+<ag-grid-angular
+  class="ag-theme-alpine"
+  style="height:950px;width:100%"
+  [rowData]="rowData"
+  [columnDefs]="colDefs"
+  [animateRows]="true">
+</ag-grid-angular>
