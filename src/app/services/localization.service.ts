@@ -1,38 +1,29 @@
 import { Injectable } from '@angular/core';
-
-type Lang = 'en' | 'de' | 'fr';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
-export class I18nService {
-  private currentLang: Lang = 'en';
+export class LocalizationService {
+  private currentLang = 'en';
 
-  private translations: Record<Lang, Record<string, string>> = {
-    en: {
-      PRODUCT: 'Product',
-      ACTIVE: 'Active',
-      INACTIVE: 'Inactive'
-    },
-    de: {
-      PRODUCT: 'Produkt',
-      ACTIVE: 'Aktiv',
-      INACTIVE: 'Inaktiv'
-    },
-    fr: {
-      PRODUCT: 'Produit',
-      ACTIVE: 'Actif',
-      INACTIVE: 'Inactif'
-    }
+  private langSubject = new BehaviorSubject<string>('en');
+  lang$ = this.langSubject.asObservable();
+
+  private translations: any = {
+    en: { PRODUCT: 'Product', ACTIVE: 'Active', INACTIVE: 'Inactive' },
+    de: { PRODUCT: 'Produkt', ACTIVE: 'Aktiv', INACTIVE: 'Inaktiv' },
+    fr: { PRODUCT: 'Produit', ACTIVE: 'Actif', INACTIVE: 'Inactif' }
   };
 
-  setLanguage(lang: Lang) {
+  setLanguage(lang: string): void {
     this.currentLang = lang;
+    this.langSubject.next(lang);
   }
 
   translate(key: string): string {
-    return this.translations[this.currentLang][key] ?? key;
+    return this.translations[this.currentLang][key] || key;
   }
 
-  getCurrentLang() {
+  getCurrentLanguage(): string {
     return this.currentLang;
   }
 }

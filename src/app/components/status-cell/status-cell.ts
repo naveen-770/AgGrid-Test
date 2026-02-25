@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
-import { I18nService } from '../../services/localization.service';
+import { Component, inject } from '@angular/core';
+import { LocalizationService } from '../../services/localization.service';
 import { CommonModule } from '@angular/common';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-status-cell',
@@ -9,9 +10,8 @@ import { CommonModule } from '@angular/common';
   styleUrl: './status-cell.scss',
 })
 export class StatusCell {
- active = false;
-
-  constructor(public i18n: I18nService) {}
+  active = false;
+  public i18n = inject(LocalizationService);
 
   agInit(params: any): void {
     this.active = params.value;

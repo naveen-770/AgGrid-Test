@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  height: 950px; /* or 100% of parent */
+}
+
+.grid-wrapper {
+  height: 100%;
+  width: 100%;
+}
+
+.ag-theme-alpine {
+  height: 100%;  /* important for virtual scroll */
+  width: 100%;
+}

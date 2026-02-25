@@ -1,25 +1,26 @@
-<div style="margin-bottom:10px;">
-  <button (click)="changeLang('en')">EN</button>
-  <button (click)="changeLang('de')">DE</button>
-  <button (click)="changeLang('fr')">FR</button>
-</div>
-
-<!-- <div class="ag-theme-alpine" style="height: 950px; width:100%;">
-  <ag-grid-angular
-    [rowData]="rowData"
-    [columnDefs]="colDefs"
-    [defaultColDef]="defaultColDef"
-
-    [animateRows]="true"
-    [rowBuffer]="50">
-  </ag-grid-angular>
-</div> -->
 
 
-<ag-grid-angular
-  class="ag-theme-alpine"
-  style="height:950px;width:100%"
+<app-shared-grid
   [rowData]="rowData"
   [columnDefs]="colDefs"
-  [animateRows]="true">
-</ag-grid-angular>
+  [defaultColDef]="defaultColDef"
+  [context]="gridContext">
+</app-shared-grid>
+
+
+<p-dialog header="Edit Product" [(visible)]="editDialogVisible" modal="true">
+  <form [formGroup]="editForm">
+    <input pInputText placeholder="Name" formControlName="productName" /><br /><br />
+    <input pInputText placeholder="Price" formControlName="price" /><br /><br />
+    <input pInputText placeholder="CategoryName" formControlName="categoryName" /><br /><br />
+    <button pButton label="Save"></button>
+  </form>
+</p-dialog>
+
+<!-- DELETE DIALOG -->
+<p-dialog header="Deleting..." [(visible)]="deleteDialogVisible" modal="true">
+  <p>Deleting record...</p>
+   <form [formGroup]="editForm">
+   <input pInputText placeholder="Name" formControlName="productName" readonly="true"/><br /><br />
+</form>
+</p-dialog>

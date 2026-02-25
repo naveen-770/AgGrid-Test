@@ -1,103 +1,169 @@
-import { Component } from '@angular/core';
-import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef } from 'ag-grid-community';
-import { Product } from '../../models/product.model';
-import { ProductService } from '../../services/product.service';
+import { Component, inject } from '@angular/core';
+import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+
+import { SharedGrid } from '../../shared/shared-grid/shared-grid';
 import { ActionsCellComponent } from '../cells/actions-cell.component';
-import { ImageCellComponent } from '../cells/image-cell.component';
+import { ProductService } from '../../services/product.service';
+import { LocalizationService } from '../../services/localization.service';
+import { Product } from '../../models/product.model';
 import { StatusCell } from '../status-cell/status-cell';
-import { I18nService } from '../../services/localization.service';
+import { ImageCellComponent } from '../cells/image-cell.component';
 
 @Component({
   selector: 'app-product-grid',
-  imports: [AgGridAngular, StatusCell],
-  templateUrl: './product-grid.html',
-  styleUrl: './product-grid.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    SharedGrid,
+    DialogModule,
+    ButtonModule,
+    ReactiveFormsModule
+  ],
+  templateUrl: './product-grid.html'
 })
 export class ProductGrid {
+
+  private productService = inject(ProductService);
+  private i18n = inject(LocalizationService);
+  private fb = inject(FormBuilder);
+
   originalData: Product[] = [];
-rowData: Product[] = [];
-  selectedLang = 'en';
+  rowData: Product[] = [];
+  selectedLang: 'en' | 'de' | 'fr' = 'en';
+
+  editDialogVisible = false;
+  deleteDialogVisible = false;
+  deleting = false;
+
+  selectedProduct!: Product;
+  editForm!: FormGroup;
+
+
+  defaultColDef: ColDef = { sortable: true, resizable: true };
+   gridApi!: GridApi;
+
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
+  }
 
   colDefs: ColDef<Product>[] = [
-  {
-    headerName: 'Category',
-    field: 'categoryName',
-    
-  },
-  {
-    headerName: 'Image',
-    field: 'imageUrl',
-    cellRenderer: ImageCellComponent,
-   
-  },
-  {
-    headerName: 'Name (Translated)',
-    field: 'localizedProductName',
-  
-  },
-  {
-    headerName: 'Formatted Price',
-    field: 'price',
-    valueFormatter: p =>
-      `₹ ${p.value.toFixed(2)} (${p.data?.quantityInStock} pcs)`
-  },
-  {
-    headerName: 'Status',
-    field: 'isActive',
-    cellRenderer: StatusCell
-  },
-  {
-    headerName: 'Warehouse',
-    valueGetter: p =>
-      `${p.data?.warehouseName}\n${p.data?.warehouseAddress}`
-  },
-  {
-    headerName: 'Language',
-    field: 'languageCode'
-  },
-  {
-    headerName: 'Actions',
-    cellRenderer: ActionsCellComponent,
-    
-  }
-];
+    { headerName: 'Category', field: 'categoryName' },
+
+    {
+      headerName: 'Image',
+      field: 'imageUrl',
+      cellRenderer: ImageCellComponent,
+
+    },
+
+    {
+      headerName: 'Name',
+      field: 'localizedProductName'
+    },
+
+    { headerName: 'Formatted Price', 
+      field: 'price', 
+      valueFormatter: p => `₹${p.value.toFixed(2)} (${p.data?.quantityInStock} pcs)` 
+    },
+
+    {
+      headerName: 'Status',
+      field: 'isActive',
+      cellRenderer: StatusCell
+    },
+
+    {
+      headerName: 'Warehouse',
+      valueGetter: p =>
+        `${p.data?.warehouseName} - ${p.data?.warehouseAddress}`
+    },
+
+    { headerName: 'Lang', field: 'languageCode' },
+
+    {
+      headerName: 'Actions',
+      cellRenderer: ActionsCellComponent,
+     
+    }
+  ];
 
 
-  defaultColDef: ColDef = {
-    sortable: true,
-    resizable: true
+  gridContext = {
+    editRow: (row: Product) => {
+      console.log('this happenedS')
+      this.openEditDialog(row)},
+    deleteRow: (row: Product) => this.openDeleteDialog(row)
   };
 
-  constructor(private productService: ProductService, private i18n: I18nService) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
+     this.i18n.lang$.subscribe(() => {
+      // 🔥 only refresh once per language change
+      this.rowData = this.localizeRows(this.originalData);
+      this.gridApi?.refreshCells({ force: true });
+    });
     this.loadData();
-  }
 
-  loadData() {
-    this.productService.getProducts().subscribe(data => {
-      this.originalData = data;                // keep raw
-      this.rowData = this.localizeRows(data); // localize for grid
+    this.editForm = this.fb.group({
+      productName: [''],
+      price: [''],
+      categoryName: [''],
+      languageCode: ['']
     });
   }
 
-  changeLang(lang: 'en' | 'de' | 'fr') {
-    this.selectedLang = lang;
-    this.i18n.setLanguage(lang);
-    this.rowData = this.localizeRows(this.originalData);
+  loadData(): void {
+    this.productService.getProducts().subscribe((data: Product[]) => {
+      this.originalData = data;
+      this.rowData = this.localizeRows(data);
+    });
   }
 
-  localizeRows(rows: Product[]) {
+
+ 
+
+  localizeRows(rows: Product[]): Product[] {
     return rows.map(row => ({
       ...row,
       localizedProductName: this.getTranslatedProductName(row)
     }));
   }
 
-   getTranslatedProductName(row: Product) {
+  getTranslatedProductName(row: Product): string {
     return `${this.i18n.translate('PRODUCT')} ${row.productName}`;
   }
 
-  
+  openEditDialog(row: Product): void {
+    this.selectedProduct = row;
+    this.editForm.patchValue(row);
+    this.editDialogVisible = true;
+  }
+
+  saveProduct(): void {
+    Object.assign(this.selectedProduct, this.editForm.value);
+    this.editDialogVisible = false;
+
+    // re-localize after edit
+    this.rowData = this.localizeRows(this.originalData);
+  }
+
+  openDeleteDialog(row: Product): void {
+    this.selectedProduct = row;
+    this.deleteDialogVisible = true;
+  }
+
+  confirmDelete(): void {
+    this.deleting = true;
+
+    setTimeout(() => {
+      this.originalData = this.originalData.filter(p => p !== this.selectedProduct);
+      this.rowData = this.localizeRows(this.originalData);
+      this.deleting = false;
+      this.deleteDialogVisible = false;
+    }, 1500);
+  }
 }

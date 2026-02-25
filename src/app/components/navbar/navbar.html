@@ -1,0 +1,12 @@
+<p-menubar [model]="items">
+  <ng-template pTemplate="end">
+    <p-select
+      [options]="languages"
+      [(ngModel)]="selectedLang"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Select Language"
+      (onChange)="changeLang($event.value)">
+    </p-select>
+  </ng-template>
+</p-menubar>

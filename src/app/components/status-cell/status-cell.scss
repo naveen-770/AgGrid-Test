@@ -1,16 +1,18 @@
+@use '../../../styles/variables' as *;
+
 .badge {
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
+  padding: $badge-padding-y $badge-padding-x;
+  border-radius: $badge-radius;
+  font-size: $badge-font-size;
   font-weight: 600;
-}
 
-.active {
-  background: #d1fae5;
-  color: #065f46;
-}
+  &.active {
+    background: $color-success-bg;
+    color: $color-success-text;
+  }
 
-.inactive {
-  background: #fee2e2;
-  color: #991b1b;
+  &.inactive {
+    background: $color-danger-bg;
+    color: $color-danger-text;
+  }
 }

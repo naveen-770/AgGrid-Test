@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
 })
 export class ImageCellComponent {
   params: any;
-  agInit(params: any) {
+  agInit(params: any):void {
     this.params = params;
   }
 }
